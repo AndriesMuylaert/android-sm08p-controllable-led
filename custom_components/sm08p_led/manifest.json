@@ -1,6 +1,7 @@
 {
   "domain": "sm08p_led",
   "name": "Smart Home Touch Control Panel YC-SM08P LED Bridge",
+  "categories": ["lighting"],
   "codeowners": ["@AndriesMuylaert"],
   "config_flow": true,
   "documentation": "https://github.com/AndriesMuylaert/android-sm08p-controllable-led",
