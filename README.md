@@ -1,0 +1,109 @@
+# SM08P LED for Home Assistant
+
+Control the LED light bar of an SM08P Android tablet from Home Assistant. There are two parts, and you need both:
+
+- **SM08P LED Bridge** (`SM08P-LED-Bridge.apk`), a small app that runs on the tablet and controls the light bar.
+- **SM08P LED** (`custom_components/sm08p_led`), the Home Assistant integration, installable with HACS, that talks to the app over your local network.
+
+The light bar can show red, green, blue, yellow, cyan, magenta and white, or be off.
+The manufacturer's interface only switches each colour channel on or off, so dimming and in-between colours are not possible.
+
+## 1. Install the app on the tablet
+
+1. Download [SM08P-LED-Bridge.apk](SM08P-LED-Bridge.apk) and copy it to the tablet and open it, or run `adb install SM08P-LED-Bridge.apk`. Allow installing from this source if Android asks.
+2. Open **SM08P LED Bridge** once. After that it starts by itself when the tablet boots.
+3. Tap the colour buttons to test the light bar.
+4. If Red lights up green, tick **Swap red and green**.
+5. Tap **Keep running in the background** if that button is shown, and allow it.
+
+The app shows an IP address, a port and an access key. You need them for Home Assistant.
+Give the tablet a fixed IP address in your router, so the address does not change.
+
+## 2. Install the integration in Home Assistant
+
+You need Home Assistant 2026.2 or newer; that is the version this was tested with.
+
+With HACS:
+
+1. [![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndriesMuylaert&repository=android-sm08p-controllable-led&category=integration)
+   Or in HACS, open the three-dot menu, choose **Custom repositories**, and add `https://github.com/AndriesMuylaert/android-sm08p-controllable-led` with type **Integration**.
+2. Download **SM08P LED** and restart Home Assistant.
+
+Without HACS: copy `custom_components/sm08p_led` into the `custom_components` folder next to your `configuration.yaml`, and restart Home Assistant.
+
+Then connect the tablet:
+
+1. Go to **Settings > Devices & services > Add integration** and search for **SM08P LED**.
+2. Enter the IP address, port and access key from the app.
+
+To change the IP address, port or key later, open the integration and choose **Reconfigure** in its three-dot menu.
+Add the integration once for each tablet.
+
+## 3. Use it
+
+You get two entities (the exact names can differ on your system):
+
+| Entity | What it does |
+|---|---|
+| `light.sm08p_tablet_light_bar` | A normal colour light. A colour you pick jumps to the nearest of the seven. The brightness slider has no effect. |
+| `select.sm08p_tablet_light_bar_color` | A list with Off and the seven exact colours. |
+
+Example: red while the front door is open, green when it is closed.
+
+```yaml
+alias: Tablet light shows front door
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.front_door
+    to: ["on", "off"]
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.sm08p_tablet_light_bar_color
+    data:
+      option: "{{ 'red' if trigger.to_state.state == 'on' else 'green' }}"
+```
+
+## Problems
+
+- **The app says "Permission denied".** The tablet's firmware blocks normal apps from the LED files. Check whether the manufacturer's demo app can switch the colours on the same tablet, and ask the manufacturer for firmware that allows it.
+- **The app says "LED file not found".** The firmware uses other file names than the manufacturer's document, or hides them from normal apps.
+- **Home Assistant cannot reach the tablet.** Check that the app is running and shows the same IP address, and that both are on the same network. Guest Wi-Fi often blocks this.
+- **You reinstalled the app.** It then has a new key and identity. Remove the tablet from Home Assistant and add it again.
+
+## API
+
+The app has a small REST API. Home Assistant checks it every 10 seconds, and sends changes immediately.
+
+| Request | What it does |
+|---|---|
+| `GET /api/state` | Returns the state, for example `{"id":"...","version":"1.0.0","on":true,"color":"red"}` |
+| `POST /api/state?on=true&color=red` | Changes the light. Both parameters are optional. |
+
+Every request needs the header `Authorization: Bearer YOURKEY`. For example, with your own address and key:
+
+```
+curl -X POST -H "Authorization: Bearer YOURKEY" "http://192.168.1.50:8127/api/state?on=true&color=red"
+```
+
+The connection is plain HTTP and is meant for your home network only. Do not forward the port to the internet.
+
+## Building the app
+
+The source is in `android-app`. Android only installs an update over the existing app if both are signed with the same key, so put the key as `signing.p12` in `android-app`. It is not in this repository, and must never be. To make a new key instead (you then have to uninstall the old app first):
+
+```
+keytool -genkeypair -keystore signing.p12 -storetype PKCS12 -storepass sm08p-led -alias led -keyalg RSA -validity 10950 -dname "CN=SM08P LED Bridge"
+```
+
+`build.sh` builds the APK on Ubuntu or Debian, and is how the included APK was made.
+The Gradle files are for Android Studio and have not been tested.
+
+## Running the tests
+
+The tests run the app's own server code against the integration in Home Assistant. You need Python 3.13 and a Java development kit.
+
+```
+pip install -r requirements_test.txt
+pytest
+```

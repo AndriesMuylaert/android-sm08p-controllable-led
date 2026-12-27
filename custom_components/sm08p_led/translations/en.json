@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the tablet",
+        "description": "Open the SM08P LED Bridge app on the tablet. It shows the three values you need here.",
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "api_key": "Access key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "description": "Use the values that the SM08P LED Bridge app shows now.",
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "api_key": "Access key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Access key needed",
+        "description": "The tablet refused the access key. Enter the key that the SM08P LED Bridge app shows now.",
+        "data": {
+          "api_key": "Access key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the tablet. Check the IP address and port, and that the app is running.",
+      "invalid_auth": "The access key is wrong.",
+      "invalid_host": "Enter only the IP address or host name, without http://."
+    },
+    "abort": {
+      "already_configured": "This tablet is already set up. Its connection settings were updated.",
+      "reauth_successful": "The access key was updated.",
+      "reconfigure_successful": "The connection was updated.",
+      "wrong_device": "This is a different tablet, or the app was reinstalled. Remove the tablet from Home Assistant and add it again."
+    }
+  },
+  "entity": {
+    "light": {
+      "light_bar": {
+        "name": "Light bar"
+      }
+    },
+    "select": {
+      "color": {
+        "name": "Light bar color",
+        "state": {
+          "off": "Off",
+          "red": "Red",
+          "yellow": "Yellow",
+          "green": "Green",
+          "cyan": "Cyan",
+          "blue": "Blue",
+          "magenta": "Magenta",
+          "white": "White"
+        }
+      }
+    }
+  }
+}

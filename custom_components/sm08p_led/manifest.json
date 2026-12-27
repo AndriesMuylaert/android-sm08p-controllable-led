@@ -1,0 +1,12 @@
+{
+  "domain": "sm08p_led",
+  "name": "SM08P LED",
+  "codeowners": ["@AndriesMuylaert"],
+  "config_flow": true,
+  "documentation": "https://github.com/AndriesMuylaert/android-sm08p-controllable-led",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/AndriesMuylaert/android-sm08p-controllable-led/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
