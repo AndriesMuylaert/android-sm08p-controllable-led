@@ -1,6 +1,8 @@
 # SM08P LED for Home Assistant
 
-![The colour picker in the app](docs/app.png)
+![Preview of the app: seven colour buttons and Off, wired to a house, next to a panel that says Home Assistant connected](docs/app.png)
+
+*Preview with example values. The app can look slightly different on your tablet.*
 
 Control the LED light bar of an SM08P Android tablet from Home Assistant. There are two parts, and you need both:
 
@@ -16,6 +18,8 @@ The manufacturer's interface only switches each colour channel on or off, so dim
 2. Open **SM08P LED Bridge** once. After that it starts by itself when the tablet boots.
 3. Tap a colour to test the light bar.
 4. Tap **Keep running in the background** if that link is shown, and allow it.
+
+![Preview of the app before setup: it shows the IP address, port and access key, and two setup buttons](docs/app-setup.png)
 
 The app shows an IP address, a port and an access key. You need them for Home Assistant.
 The access key stays the same when you update the app. It only changes if you uninstall the app or clear its data.
