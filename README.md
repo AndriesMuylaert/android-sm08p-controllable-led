@@ -12,6 +12,32 @@ Control the LED light bar of an SM08P Android tablet from Home Assistant. There 
 The light bar can show red, green, blue, yellow, cyan, magenta and white, or be off.
 The manufacturer's interface only switches each colour channel on or off, so dimming and in-between colours are not possible.
 
+## The tablet
+
+| | |
+|---|---|
+| Model | SM08P, also sold as YC-SM08P |
+| Manufacturer | [Portworld (Sunworld) Technology Co., Ltd](https://portworld-solu.com/) |
+| Product page | [YC-SM08P 8 inch PoE touch control panel](https://portworld-solu.com/portfolio-item/sm08p-8-poe-touch-control-panel/) |
+| Where to buy | [AliExpress: 8 inch PoE wall-mount tablet, Android 13/14, with camera, RS485 and proximity sensor](https://nl.aliexpress.com/item/1005008718051772.html) |
+
+Specifications of the standard model, according to the manufacturer:
+
+| | |
+|---|---|
+| Screen | 8 inch IPS touchscreen, 800 x 1280 |
+| Processor | Rockchip RK3566, quad-core Cortex-A55 |
+| Memory and storage | 2 GB and 16 GB, optionally 4 GB and 32 GB |
+| Android | 11 |
+| LED | Light bars on two sides, RGB optional |
+| Network | Ethernet with PoE, Wi-Fi, Bluetooth |
+| Other connections | RS485, USB-C, TF card slot |
+| Power | PoE, or 12 V / 24 V DC |
+
+There are several versions. The one in the AliExpress listing has Android 13 or 14, a camera and a proximity sensor.
+This project needs the version with the RGB light bars.
+It is not made or supported by the manufacturer.
+
 ## 1. Install the app on the tablet
 
 1. Download [SM08P-LED-Bridge.apk](SM08P-LED-Bridge.apk) and copy it to the tablet and open it, or run `adb install SM08P-LED-Bridge.apk`. Allow installing from this source if Android asks.
