@@ -25,7 +25,7 @@ There are several versions. The table compares the one in the AliExpress listing
 
 | | AliExpress listing | Standard model |
 |---|---|---|
-| Processor | Rockchip RK3566 (RK3576 also sold) | Rockchip RK3566 |
+| Processor | Rockchip RK3566 | Rockchip RK3566 |
 | Memory and storage | 4 GB and 32 GB | 2 GB and 16 GB, optionally 4 GB and 32 GB |
 | Android | 13 or 14 | 11 |
 | Screen | 8 inch touchscreen, 800 x 1280 | 8 inch IPS touchscreen, 800 x 1280 |
@@ -39,7 +39,7 @@ There are several versions. The table compares the one in the AliExpress listing
 | Size | 200.1 x 124.6 x 37.7 mm | Not listed |
 
 **Before you buy, ask the seller for the version with controllable RGB light bars.** This project needs them, and the listing does not mention them.
-The LED files that the app uses come from the manufacturer's demo for the RK3566. The RK3576 version may be different.
+The LED files that the app uses come from the manufacturer's demo for the RK3566. Do not choose the RK3576 version, because it has no LED.
 
 This project is not made or supported by the manufacturer.
 
