@@ -19,27 +19,22 @@ The manufacturer's interface only switches each colour channel on or off, so dim
 | Model | SM08P, also sold as YC-SM08P |
 | Manufacturer | [Portworld (Sunworld) Technology Co., Ltd](https://portworld-solu.com/) |
 | Product page | [YC-SM08P 8 inch PoE touch control panel](https://portworld-solu.com/portfolio-item/sm08p-8-poe-touch-control-panel/) |
-| Where to buy | [AliExpress: 8 inch PoE wall-mount tablet, Android 13/14, with camera, RS485 and proximity sensor](https://nl.aliexpress.com/item/1005008718051772.html) |
 
-There are several versions. The table compares the one in the AliExpress listing with the standard model on the manufacturer's page:
+Specifications according to the manufacturer:
 
-| | AliExpress listing | Standard model |
-|---|---|---|
-| Processor | Rockchip RK3566 | Rockchip RK3566 |
-| Memory and storage | 4 GB and 32 GB | 2 GB and 16 GB, optionally 4 GB and 32 GB |
-| Android | 13 or 14 | 11 |
-| Screen | 8 inch touchscreen, 800 x 1280 | 8 inch IPS touchscreen, 800 x 1280 |
-| Camera | Yes | No |
-| Proximity sensor | Yes, can wake the screen | Not listed |
-| LED | Not listed | Light bars on two sides, RGB optional |
-| Network | 10/100 Mbps Ethernet, Wi-Fi, Bluetooth | 10/100 Mbps Ethernet, Wi-Fi, Bluetooth |
-| Power | PoE (IEEE 802.3at/af), or 12 V / 24 V DC | PoE (IEEE 802.3at/af), or 12 V / 24 V DC |
-| Other connections | RS485, USB-C, TF card slot | RS485, USB-C, TF card slot |
-| Wall mounting | 86-type box | 86-type, US-type and EU-type boxes |
-| Size | 200.1 x 124.6 x 37.7 mm | Not listed |
+| | |
+|---|---|
+| Processor | Rockchip RK3566 |
+| Memory and storage | 2 GB and 16 GB, optionally 4 GB and 32 GB |
+| Android | 11 |
+| Screen | 8 inch IPS touchscreen, 800 x 1280 |
+| LED | Light bars on two sides, RGB optional |
+| Network | 10/100 Mbps Ethernet, Wi-Fi, Bluetooth |
+| Power | PoE (IEEE 802.3at/af), or 12 V / 24 V DC |
+| Other connections | RS485, USB-C, TF card slot |
+| Wall mounting | 86-type, US-type and EU-type boxes |
 
-**Before you buy, ask the seller for the version with controllable RGB light bars.** This project needs them, and the listing does not mention them.
-The LED files that the app uses come from the manufacturer's demo for the RK3566. Do not choose the RK3576 version, because it has no LED.
+**Before you buy, ask the seller for the version with controllable RGB light bars.** This project needs them, and some versions are sold without any LED.
 
 This project is not made or supported by the manufacturer.
 
