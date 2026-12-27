@@ -24,10 +24,11 @@ class Tablet:
     port: int
     process: subprocess.Popen | None = None
 
-    def start(self, swap: bool = False) -> None:
+    def start(self) -> None:
         """Start the app's server."""
         self.process = subprocess.Popen(
-            ["java", "-cp", self.classes, "TestServer", str(self.port), self.folder, str(swap).lower()],
+            ["java", "-cp", self.classes, "TestServer", str(self.port), self.folder],
+            stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
         )
         assert self.process.stdout.readline().strip() == b"ready"
@@ -37,8 +38,16 @@ class Tablet:
         if self.process:
             self.process.kill()
             self.process.wait()
+            self.process.stdin.close()
             self.process.stdout.close()
             self.process = None
+
+    @property
+    def connection(self) -> str:
+        """What the app shows: connected or waiting."""
+        self.process.stdin.write(b"?")
+        self.process.stdin.flush()
+        return self.process.stdout.readline().decode().strip()
 
     @property
     def leds(self) -> str:
@@ -70,17 +79,11 @@ def _allow_integration(enable_custom_integrations, socket_enabled) -> None:
 
 
 @pytest.fixture
-def stopped_tablet(java_classes: Path, tmp_path: Path) -> Iterator[Tablet]:
-    """A tablet on which the app is not running yet."""
+def tablet(java_classes: Path, tmp_path: Path) -> Iterator[Tablet]:
+    """A tablet on which the app is running."""
     for name in CHANNELS:
         (tmp_path / name).touch()
     tablet = Tablet(java_classes, tmp_path, free_port())
+    tablet.start()
     yield tablet
     tablet.stop()
-
-
-@pytest.fixture
-def tablet(stopped_tablet: Tablet) -> Tablet:
-    """A tablet on which the app is running."""
-    stopped_tablet.start()
-    return stopped_tablet

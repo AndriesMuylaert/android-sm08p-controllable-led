@@ -2,6 +2,7 @@
 
 import asyncio
 
+import aiohttp
 from conftest import Tablet, free_port
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -75,12 +76,17 @@ async def test_select(hass: HomeAssistant, tablet: Tablet) -> None:
         assert hass.states.get(SELECT).state == option
 
 
-async def test_swapped_channels(hass: HomeAssistant, stopped_tablet: Tablet) -> None:
-    """The app can swap red and green."""
-    stopped_tablet.start(swap=True)
-    await add_tablet(hass, stopped_tablet.port)
-    await call(hass, "select", "select_option", SELECT, option="red")
-    assert stopped_tablet.leds == "coc"
+async def test_connection_status(hass: HomeAssistant, tablet: Tablet) -> None:
+    """The app shows connected for Home Assistant only, and only with the right key."""
+    async with aiohttp.ClientSession() as session:
+        url = f"http://127.0.0.1:{tablet.port}/api/state"
+        async with session.get(url, headers={"Authorization": f"Bearer {KEY}"}) as reply:
+            assert reply.status == 200
+    assert tablet.connection == "waiting"
+    await add_tablet(hass, tablet.port, key="WRONG")
+    assert tablet.connection == "waiting"
+    await add_tablet(hass, tablet.port)
+    assert tablet.connection == "connected"
 
 
 async def test_led_failure(hass: HomeAssistant, tablet: Tablet) -> None:

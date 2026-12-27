@@ -1,20 +1,24 @@
 package be.sm08p.ledbridge;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -29,8 +33,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Shows the connection details for Home Assistant and lets you test the light bar. */
+/** The colour picker, the connection status and the setup links. */
 public class MainActivity extends Activity {
+    private static final String MY = "https://my.home-assistant.io/redirect/";
+    private static final String LINK_HACS = MY + "hacs_repository/?owner=AndriesMuylaert"
+            + "&repository=android-sm08p-controllable-led&category=integration";
+    private static final String LINK_ADD = MY + "config_flow_start/?domain=sm08p_led";
+    private static final String LINK_OPEN = MY + "integration/?domain=sm08p_led";
+
+    private static final int INK = 0xFF1B2A33;
+    private static final int BLUE = 0xFF0B75A8;
+    private static final int GREEN = 0xFF25803F;
+    private static final int ORANGE = 0xFFB35C00;
+    private static final int RED = 0xFFC62828;
+
     private final Handler handler = new Handler();
     private final Runnable refresher = new Runnable() {
         @Override
@@ -41,68 +57,31 @@ public class MainActivity extends Activity {
     };
 
     private Settings settings;
+    private HubView hub;
     private TextView status;
-    private TextView details;
-    private Button battery;
+    private TextView hint;
+    private TextView ip;
+    private TextView port;
+    private TextView key;
+    private View setup;
+    private View open;
+    private View battery;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         settings = new Settings(this);
         LedService.start(this);
-
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(24);
-        page.setPadding(pad, pad, pad, pad);
-
-        status = text(18);
-        page.addView(status);
-
-        page.addView(heading("Enter this in Home Assistant"));
-        details = text(24);
-        details.setTypeface(Typeface.MONOSPACE);
-        details.setTextIsSelectable(true);
-        page.addView(details);
-
-        page.addView(heading("Test the light bar"));
-        page.addView(colorRow(LedColor.RED, LedColor.GREEN, LedColor.BLUE, LedColor.WHITE));
-        page.addView(colorRow(LedColor.YELLOW, LedColor.CYAN, LedColor.MAGENTA, null));
-
-        CheckBox swap = new CheckBox(this);
-        swap.setText("Swap red and green (tick this if Red lights up green)");
-        swap.setTextSize(16);
-        swap.setChecked(settings.swapRedGreen());
-        swap.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        hub = new HubView(this, buildPanel(), new HubView.OnPick() {
             @Override
-            public void onCheckedChanged(CompoundButton view, boolean checked) {
+            public void pick(LedColor color) {
                 if (LedService.instance != null) {
-                    LedService.instance.setSwapRedGreen(checked);
-                } else {
-                    settings.setSwapRedGreen(checked);
+                    LedService.instance.set(color != null, color);
+                    refresh();
                 }
-                refresh();
             }
         });
-        page.addView(swap);
-
-        page.addView(heading("Settings"));
-        page.addView(portRow());
-
-        battery = new Button(this);
-        battery.setText("Keep running in the background");
-        battery.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                askBatteryExemption();
-            }
-        });
-        page.addView(battery, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(page);
-        setContentView(scroll);
+        setContentView(hub);
     }
 
     @Override
@@ -117,83 +96,188 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
-    private void refresh() {
-        LedService service = LedService.instance;
-        if (service == null) {
-            status.setText("Starting…");
-        } else if (service.problem() != null) {
-            status.setTextColor(0xFFC62828);
-            status.setText(service.problem());
-        } else {
-            status.setTextColor(0xFF2E7D32);
-            status.setText("Running. The light is "
-                    + (service.isOn() ? service.getColor().id() : "off") + ".");
-        }
-        String info = "IP address  " + ipAddresses()
-                + "\nPort        " + settings.port()
-                + "\nAccess key  " + settings.key();
-        // Setting the same text again would clear a selection.
-        if (!info.contentEquals(details.getText())) {
-            details.setText(info);
-        }
-        battery.setVisibility(isBatteryExempt() ? View.GONE : View.VISIBLE);
-    }
+    private View buildPanel() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(20), dp(20), dp(20), dp(12));
+        card.setBackground(rounded(0xF2FFFFFF, 20));
 
-    /** A null colour becomes the Off button. */
-    private View colorRow(LedColor... colors) {
-        LinearLayout row = new LinearLayout(this);
-        for (final LedColor color : colors) {
-            Button button = new Button(this);
-            button.setText(color == null ? "off" : color.id());
-            button.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (LedService.instance != null) {
-                        LedService.instance.set(color != null, color);
-                        refresh();
-                    }
-                }
-            });
-            row.addView(button, new LinearLayout.LayoutParams(0, dp(56), 1));
-        }
-        return row;
-    }
+        status = text(18, 0xFFFFFFFF);
+        status.setTypeface(Typeface.DEFAULT_BOLD);
+        status.setGravity(Gravity.CENTER);
+        status.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.addView(status);
+        hint = text(14, INK);
+        hint.setPadding(0, dp(8), 0, dp(8));
+        card.addView(hint);
 
-    private View portRow() {
-        LinearLayout row = new LinearLayout(this);
-        TextView label = text(16);
-        label.setText("Port  ");
-        row.addView(label);
-        final EditText port = new EditText(this);
-        port.setInputType(InputType.TYPE_CLASS_NUMBER);
-        port.setText(String.valueOf(settings.port()));
-        port.setMinWidth(dp(100));
-        row.addView(port);
-        Button save = new Button(this);
-        save.setText("Save port");
-        save.setOnClickListener(new View.OnClickListener() {
+        ip = addDetail(card, "IP address");
+        port = addDetail(card, "Port");
+        key = addDetail(card, "Access key");
+
+        LinearLayout steps = new LinearLayout(this);
+        steps.setOrientation(LinearLayout.VERTICAL);
+        steps.addView(link("1.  Get the integration from HACS", LINK_HACS, false));
+        steps.addView(link("2.  Add to Home Assistant", LINK_ADD, true));
+        setup = steps;
+        card.addView(setup);
+        open = link("Open in Home Assistant", LINK_OPEN, false);
+        card.addView(open);
+
+        card.addView(small("Change port", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                savePort(port.getText().toString());
+                askPort();
+            }
+        }));
+        battery = small("Keep running in the background", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                askBatteryExemption();
             }
         });
-        row.addView(save);
-        return row;
+        card.addView(battery);
+
+        LinearLayout page = new LinearLayout(this);
+        page.setPadding(dp(16), dp(16), dp(16), dp(16));
+        page.setGravity(Gravity.CENTER);
+        page.addView(card, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true); // Centres the card when there is room to spare.
+        scroll.addView(page);
+        return scroll;
+    }
+
+    private void refresh() {
+        LedService service = LedService.instance;
+        boolean connected = service != null && service.isHomeAssistantConnected();
+        if (service == null) {
+            showStatus("Starting…", ORANGE, "");
+        } else if (service.problem() != null) {
+            showStatus("Something is wrong", RED, service.problem());
+        } else if (connected) {
+            showStatus("✓  Home Assistant connected", GREEN, "Home Assistant can control the light.");
+        } else {
+            showStatus("Waiting for Home Assistant", ORANGE,
+                    "Enter these values in Home Assistant. Tap a value to copy it.");
+        }
+        setText(ip, ipAddresses());
+        setText(port, String.valueOf(settings.port()));
+        setText(key, settings.key());
+        setup.setVisibility(connected ? View.GONE : View.VISIBLE);
+        open.setVisibility(connected ? View.VISIBLE : View.GONE);
+        battery.setVisibility(isBatteryExempt() ? View.GONE : View.VISIBLE);
+        hub.show(service != null && service.isOn() ? service.getColor() : null, connected);
+    }
+
+    private void showStatus(String title, int color, String details) {
+        if (!title.contentEquals(status.getText())) {
+            status.setText(title);
+            status.setBackground(rounded(color, 12));
+        }
+        setText(hint, details);
+    }
+
+    /** Leaves the view alone when nothing changed, so it is not laid out again every second. */
+    private static void setText(TextView view, String value) {
+        if (!value.contentEquals(view.getText())) {
+            view.setText(value);
+        }
+    }
+
+    private TextView addDetail(LinearLayout card, final String name) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(44));
+        TextView label = text(14, 0xFF546E7A);
+        label.setText(name);
+        row.addView(label, new LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.WRAP_CONTENT));
+        final TextView value = text(20, INK);
+        value.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        row.addView(value, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                copy(name, value.getText().toString());
+            }
+        });
+        card.addView(row);
+        return value;
+    }
+
+    private void copy(String name, String value) {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText(name, value));
+        Toast.makeText(this, name + " copied", Toast.LENGTH_SHORT).show();
+    }
+
+    private View link(String label, final String url, final boolean copyKey) {
+        TextView button = text(16, 0xFFFFFFFF);
+        button.setText(label);
+        button.setTypeface(Typeface.DEFAULT_BOLD);
+        button.setGravity(Gravity.CENTER);
+        button.setMinHeight(dp(48));
+        button.setBackground(rounded(BLUE, 24));
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (copyKey) {
+                    copy("Access key", settings.key());
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "This tablet has no browser", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(8);
+        button.setLayoutParams(params);
+        return button;
+    }
+
+    private View small(String label, View.OnClickListener onClick) {
+        TextView button = text(14, BLUE);
+        button.setText(label);
+        button.setGravity(Gravity.CENTER);
+        button.setMinHeight(dp(44));
+        button.setOnClickListener(onClick);
+        return button;
+    }
+
+    private void askPort() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(settings.port()));
+        new AlertDialog.Builder(this)
+                .setTitle("Port")
+                .setMessage("Change this in Home Assistant too, with Reconfigure.")
+                .setView(input)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        savePort(input.getText().toString());
+                    }
+                })
+                .show();
     }
 
     private void savePort(String value) {
-        int port;
+        int number;
         try {
-            port = Integer.parseInt(value);
+            number = Integer.parseInt(value);
         } catch (NumberFormatException e) {
-            port = 0;
+            number = 0;
         }
         // Android does not let normal apps use ports below 1024.
-        if (port < 1024 || port > 65535) {
+        if (number < 1024 || number > 65535) {
             Toast.makeText(this, "Choose a port from 1024 to 65535", Toast.LENGTH_LONG).show();
             return;
         }
-        settings.setPort(port);
+        settings.setPort(number);
         if (LedService.instance != null) {
             LedService.instance.restartServer();
         }
@@ -238,22 +322,22 @@ public class MainActivity extends Activity {
         }
         StringBuilder sb = new StringBuilder(found.get(0));
         for (int i = 1; i < found.size(); i++) {
-            sb.append(" or ").append(found.get(i));
+            sb.append('\n').append(found.get(i));
         }
         return sb.toString();
     }
 
-    private TextView heading(String value) {
-        TextView view = text(20);
-        view.setText(value);
-        view.setTypeface(Typeface.DEFAULT_BOLD);
-        view.setPadding(0, dp(24), 0, dp(8));
-        return view;
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        return shape;
     }
 
-    private TextView text(int size) {
+    private TextView text(int size, int color) {
         TextView view = new TextView(this);
         view.setTextSize(size);
+        view.setTextColor(color);
         return view;
     }
 

@@ -16,7 +16,7 @@ mkdir "$OUT/gen" "$OUT/classes"
 # Gradle takes the package name from build.gradle, aapt needs it in the manifest.
 sed 's|<manifest |<manifest package="be.sm08p.ledbridge" |' "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 aapt package -f -M "$OUT/AndroidManifest.xml" -S "$SRC/res" -I "$SDK" -J "$OUT/gen" -F "$OUT/app.apk" \
-    --min-sdk-version 21 --target-sdk-version 29 --version-code 1 --version-name 1.0.0
+    --min-sdk-version 21 --target-sdk-version 29 --version-code 2 --version-name 1.1.0
 find "$SRC/java" "$OUT/gen" -name '*.java' > "$OUT/sources"
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$SDK" -d "$OUT/classes" @"$OUT/sources"
 dalvik-exchange --dex --min-sdk-version=21 --output="$OUT/classes.dex" "$OUT/classes"

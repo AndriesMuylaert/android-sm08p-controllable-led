@@ -20,13 +20,11 @@ public class LedController {
     private final Listener listener;
     private boolean on;
     private LedColor color;
-    private boolean swapRedGreen;
 
-    public LedController(File dir, boolean on, LedColor color, boolean swapRedGreen, Listener listener) {
+    public LedController(File dir, boolean on, LedColor color, Listener listener) {
         this.dir = dir;
         this.on = on;
         this.color = color;
-        this.swapRedGreen = swapRedGreen;
         this.listener = listener;
     }
 
@@ -48,20 +46,14 @@ public class LedController {
         listener.onChanged(on, color);
     }
 
-    /** Some units have the red and green files wired the other way round. */
-    public synchronized void setSwapRedGreen(boolean swap) throws IOException {
-        swapRedGreen = swap;
-        write(on, color);
-    }
-
     /** Writes the current state again, for example after a reboot. */
     public synchronized void reapply() throws IOException {
         write(on, color);
     }
 
     private void write(boolean lit, LedColor c) throws IOException {
-        channel(swapRedGreen ? "adwgreen" : "adwred", lit && c.r);
-        channel(swapRedGreen ? "adwred" : "adwgreen", lit && c.g);
+        channel("adwred", lit && c.r);
+        channel("adwgreen", lit && c.g);
         channel("adwblue", lit && c.b);
     }
 

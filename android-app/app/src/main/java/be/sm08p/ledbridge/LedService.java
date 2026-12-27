@@ -51,7 +51,7 @@ public class LedService extends Service {
         startForeground(1, buildNotification());
         settings = new Settings(this);
         led = new LedController(new File(LedController.DEFAULT_DIR), settings.on(), settings.color(),
-                settings.swapRedGreen(), new LedController.Listener() {
+                new LedController.Listener() {
             @Override
             public void onChanged(boolean on, LedColor color) {
                 settings.setState(on, color);
@@ -116,6 +116,10 @@ public class LedService extends Service {
         return ledError == null ? null : "Cannot control the LED: " + ledError;
     }
 
+    boolean isHomeAssistantConnected() {
+        return server != null && server.isHomeAssistantConnected();
+    }
+
     boolean isOn() {
         return led.isOn();
     }
@@ -127,16 +131,6 @@ public class LedService extends Service {
     void set(Boolean on, LedColor color) {
         try {
             led.set(on, color);
-            ledError = null;
-        } catch (IOException e) {
-            ledError = e.getMessage();
-        }
-    }
-
-    void setSwapRedGreen(boolean swap) {
-        settings.setSwapRedGreen(swap);
-        try {
-            led.setSwapRedGreen(swap);
             ledError = null;
         } catch (IOException e) {
             ledError = e.getMessage();

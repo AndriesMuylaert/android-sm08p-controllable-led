@@ -47,14 +47,6 @@ final class Settings {
         prefs.edit().putInt("port", port).apply();
     }
 
-    boolean swapRedGreen() {
-        return prefs.getBoolean("swap", false);
-    }
-
-    void setSwapRedGreen(boolean swap) {
-        prefs.edit().putBoolean("swap", swap).apply();
-    }
-
     boolean on() {
         return prefs.getBoolean("on", false);
     }

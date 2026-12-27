@@ -1,5 +1,7 @@
 # SM08P LED for Home Assistant
 
+![The colour picker in the app](docs/app.png)
+
 Control the LED light bar of an SM08P Android tablet from Home Assistant. There are two parts, and you need both:
 
 - **SM08P LED Bridge** (`SM08P-LED-Bridge.apk`), a small app that runs on the tablet and controls the light bar.
@@ -12,11 +14,11 @@ The manufacturer's interface only switches each colour channel on or off, so dim
 
 1. Download [SM08P-LED-Bridge.apk](SM08P-LED-Bridge.apk) and copy it to the tablet and open it, or run `adb install SM08P-LED-Bridge.apk`. Allow installing from this source if Android asks.
 2. Open **SM08P LED Bridge** once. After that it starts by itself when the tablet boots.
-3. Tap the colour buttons to test the light bar.
-4. If Red lights up green, tick **Swap red and green**.
-5. Tap **Keep running in the background** if that button is shown, and allow it.
+3. Tap a colour to test the light bar.
+4. Tap **Keep running in the background** if that link is shown, and allow it.
 
 The app shows an IP address, a port and an access key. You need them for Home Assistant.
+The access key stays the same when you update the app. It only changes if you uninstall the app or clear its data.
 Give the tablet a fixed IP address in your router, so the address does not change.
 
 ## 2. Install the integration in Home Assistant
@@ -33,8 +35,12 @@ Without HACS: copy `custom_components/sm08p_led` into the `custom_components` fo
 
 Then connect the tablet:
 
-1. Go to **Settings > Devices & services > Add integration** and search for **SM08P LED**.
+1. [![Add the integration to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sm08p_led)
+   Or go to **Settings > Devices & services > Add integration** and search for **SM08P LED**.
 2. Enter the IP address, port and access key from the app.
+
+The app has buttons for the same links. The first time, the link asks for the address of your Home Assistant.
+Once connected, the app shows a green **Home Assistant connected**. If Home Assistant stops asking for the state, that changes to **Waiting for Home Assistant** after about 25 seconds.
 
 To change the IP address, port or key later, open the integration and choose **Reconfigure** in its three-dot menu.
 Add the integration once for each tablet.
@@ -77,7 +83,7 @@ The app has a small REST API. Home Assistant checks it every 10 seconds, and sen
 
 | Request | What it does |
 |---|---|
-| `GET /api/state` | Returns the state, for example `{"id":"...","version":"1.0.0","on":true,"color":"red"}` |
+| `GET /api/state` | Returns the state, for example `{"id":"...","version":"1.1.0","on":true,"color":"red"}` |
 | `POST /api/state?on=true&color=red` | Changes the light. Both parameters are optional. |
 
 Every request needs the header `Authorization: Bearer YOURKEY`. For example, with your own address and key:

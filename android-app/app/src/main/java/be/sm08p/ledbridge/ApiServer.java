@@ -29,12 +29,16 @@ public class ApiServer {
     private static final Charset UTF8 = Charset.forName("UTF-8");
     private static final int MAX_HEADER = 8192;
     private static final int TIMEOUT_MS = 5000;
+    /** Home Assistant asks for the state every 10 seconds, so this allows two missed requests. */
+    private static final long CONNECTED_NANOS = 25_000_000_000L;
 
     private final LedController led;
     private final String key;
     private final String deviceId;
     private final String version;
     private final ServerSocket socket;
+    private volatile boolean seenHomeAssistant;
+    private volatile long lastHomeAssistant;
     private final ExecutorService workers = Executors.newFixedThreadPool(4);
 
     /** Binds the port straight away, so a port that is in use fails here. */
@@ -68,6 +72,11 @@ public class ApiServer {
             // Already closed.
         }
         workers.shutdownNow();
+    }
+
+    /** True while Home Assistant keeps sending requests with the right access key. */
+    public boolean isHomeAssistantConnected() {
+        return seenHomeAssistant && System.nanoTime() - lastHomeAssistant < CONNECTED_NANOS;
     }
 
     private void acceptLoop() {
@@ -125,15 +134,27 @@ public class ApiServer {
             return;
         }
         String auth = "";
+        boolean homeAssistant = false;
         for (int i = 1; i < lines.length; i++) {
             int colon = lines[i].indexOf(':');
-            if (colon > 0 && lines[i].substring(0, colon).trim().equalsIgnoreCase("Authorization")) {
-                auth = lines[i].substring(colon + 1).trim();
+            if (colon < 1) {
+                continue;
+            }
+            String name = lines[i].substring(0, colon).trim();
+            String value = lines[i].substring(colon + 1).trim();
+            if (name.equalsIgnoreCase("Authorization")) {
+                auth = value;
+            } else if (name.equalsIgnoreCase("User-Agent")) {
+                homeAssistant = value.startsWith("HomeAssistant/");
             }
         }
         if (!authorized(auth)) {
             respond(out, 401, error("wrong access key"));
             return;
+        }
+        if (homeAssistant) {
+            lastHomeAssistant = System.nanoTime();
+            seenHomeAssistant = true;
         }
         int q = request[1].indexOf('?');
         String path = q < 0 ? request[1] : request[1].substring(0, q);
