@@ -1,4 +1,4 @@
-# SM08P LED for Home Assistant
+# Smart Home Touch Control Panel YC-SM08P LED Bridge
 
 ![Preview of the app: seven colour buttons and Off, wired to a house, next to a panel that says Home Assistant connected](docs/app.png)
 
@@ -7,7 +7,7 @@
 Control the LED light bar of an SM08P Android tablet from Home Assistant. There are two parts, and you need both:
 
 - **SM08P LED Bridge** (`SM08P-LED-Bridge.apk`), a small app that runs on the tablet and controls the light bar.
-- **SM08P LED** (`custom_components/sm08p_led`), the Home Assistant integration, installable with HACS, that talks to the app over your local network.
+- **Smart Home Touch Control Panel YC-SM08P LED Bridge** (`custom_components/sm08p_led`), the Home Assistant integration, installable with HACS, that talks to the app over your local network.
 
 The light bar can show red, green, blue, yellow, cyan, magenta and white, or be off.
 The manufacturer's interface only switches each colour channel on or off, so dimming and in-between colours are not possible.
@@ -59,14 +59,14 @@ With HACS:
 
 1. [![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndriesMuylaert&repository=android-sm08p-controllable-led&category=integration)
    Or in HACS, open the three-dot menu, choose **Custom repositories**, and add `https://github.com/AndriesMuylaert/android-sm08p-controllable-led` with type **Integration**.
-2. Download **SM08P LED** and restart Home Assistant.
+2. Download **Smart Home Touch Control Panel YC-SM08P LED Bridge** and restart Home Assistant.
 
 Without HACS: copy `custom_components/sm08p_led` into the `custom_components` folder next to your `configuration.yaml`, and restart Home Assistant.
 
 Then connect the tablet:
 
 1. [![Add the integration to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sm08p_led)
-   Or go to **Settings > Devices & services > Add integration** and search for **SM08P LED**.
+   Or go to **Settings > Devices & services > Add integration** and search for **Smart Home Touch Control Panel YC-SM08P LED Bridge**.
 2. Enter the IP address, port and access key from the app.
 
 The app has buttons for the same links. The first time, the link asks for the address of your Home Assistant.

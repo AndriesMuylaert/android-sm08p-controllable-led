@@ -1,6 +1,6 @@
 {
   "domain": "sm08p_led",
-  "name": "SM08P LED",
+  "name": "Smart Home Touch Control Panel YC-SM08P LED Bridge",
   "codeowners": ["@AndriesMuylaert"],
   "config_flow": true,
   "documentation": "https://github.com/AndriesMuylaert/android-sm08p-controllable-led",
@@ -8,5 +8,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/AndriesMuylaert/android-sm08p-controllable-led/issues",
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
