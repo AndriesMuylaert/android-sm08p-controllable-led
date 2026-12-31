@@ -148,3 +148,9 @@ The tests run the app's own server code against the integration in Home Assistan
 pip install -r requirements_test.txt
 pytest
 ```
+
+## Support
+
+Do you enjoy this project? You can support me by buying me a coffee ☕ Scan the QR code or click it. Thank you!
+
+[![QR code to buy Andries Muylaert a coffee](docs/buymeacoffee-qr.png)](https://www.buymeacoffee.com/AndriesMuylaert)
