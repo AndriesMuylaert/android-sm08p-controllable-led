@@ -149,6 +149,12 @@ pip install -r requirements_test.txt
 pytest
 ```
 
+## Credits
+
+**Author:** [Andries Muylaert](https://github.com/AndriesMuylaert)
+
+This integration was made possible with the help of **[Claude](https://claude.ai)** from [Anthropic](https://www.anthropic.com).
+
 ## Support
 
 Do you enjoy this project? You can support me by buying me a coffee ☕ Scan the QR code or click it. Thank you!
