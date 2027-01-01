@@ -69,12 +69,21 @@ class LedClient:
                 data = await response.json()
                 if response.status != 200:
                     raise LedError(data.get("error", f"HTTP {response.status}"))
-                return LedState(
+                state = LedState(
                     device_id=data["id"],
                     version=data["version"],
                     on=data["on"],
                     color=data["color"],
                 )
+                if not (
+                    isinstance(state.device_id, str)
+                    and state.device_id
+                    and isinstance(state.version, str)
+                    and isinstance(state.on, bool)
+                    and isinstance(state.color, str)
+                ):
+                    raise LedError("The tablet sent an answer in an unknown format")
+                return state
         except TimeoutError as err:
             raise LedError("The tablet did not answer in time") from err
         except (aiohttp.ClientError, AttributeError, KeyError, TypeError, ValueError) as err:

@@ -187,3 +187,54 @@ async def test_api_rejects_bad_requests(tablet: Tablet) -> None:
 def test_nearest_color(hue: float, saturation: float, color: str) -> None:
     """Colours the hardware cannot make become the closest one it can."""
     assert nearest_color(hue, saturation) == color
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"id": "T1", "version": "1.1.0", "on": "true", "color": "red"},
+        {"id": "T1", "version": "1.1.0", "on": True, "color": 3},
+        {"id": "", "version": "1.1.0", "on": True, "color": "red"},
+        ["not", "an", "object"],
+    ],
+)
+async def test_client_rejects_unknown_answers(hass: HomeAssistant, answer) -> None:
+    """An answer with the wrong types is an error, not a state."""
+    from aiohttp import web
+
+    from custom_components.sm08p_led.api import LedClient, LedError
+
+    async def state(_request: web.Request) -> web.Response:
+        return web.json_response(answer)
+
+    app = web.Application()
+    app.router.add_get("/api/state", state)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = free_port()
+    await web.TCPSite(runner, "127.0.0.1", port).start()
+    try:
+        async with aiohttp.ClientSession() as session:
+            with pytest.raises(LedError):
+                await LedClient(session, "127.0.0.1", port, KEY).get_state()
+    finally:
+        await runner.cleanup()
+
+
+def test_select_shows_unknown_colour_as_unknown() -> None:
+    """A colour the integration does not know is not passed on as an option."""
+    from types import SimpleNamespace
+
+    from custom_components.sm08p_led.api import LedState
+    from custom_components.sm08p_led.select import LedColorSelect
+
+    coordinator = SimpleNamespace(
+        data=LedState(device_id="T1", version="1.1.0", on=True, color="purple"),
+        config_entry=SimpleNamespace(title="SM08P tablet"),
+    )
+    select = LedColorSelect(coordinator)
+    assert select.current_option is None
+    coordinator.data = LedState(device_id="T1", version="1.1.0", on=True, color="blue")
+    assert select.current_option == "blue"
+    coordinator.data = LedState(device_id="T1", version="1.1.0", on=False, color="purple")
+    assert select.current_option == "off"

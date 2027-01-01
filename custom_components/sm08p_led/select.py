@@ -31,10 +31,12 @@ class LedColorSelect(LedEntity, SelectEntity):
         super().__init__(coordinator, "color")
 
     @property
-    def current_option(self) -> str:
-        """Return what the light bar shows now."""
+    def current_option(self) -> str | None:
+        """Return what the light bar shows now, or None for an unknown colour."""
         data = self.coordinator.data
-        return data.color if data.on else OFF
+        if not data.on:
+            return OFF
+        return data.color if data.color in COLORS else None
 
     async def async_select_option(self, option: str) -> None:
         """Switch the light bar."""

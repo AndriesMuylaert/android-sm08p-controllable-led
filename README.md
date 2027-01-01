@@ -9,7 +9,7 @@
 
 *Preview with example values. The app can look slightly different on your tablet.*
 
-Control the LED light bar of an SM08P Android tablet from Home Assistant. There are two parts, and you need both:
+Control the LED light bar of an SM08P Android™ tablet from Home Assistant. There are two parts, and you need both:
 
 - **SM08P LED Bridge** (`SM08P-LED-Bridge.apk`), a small app that runs on the tablet and controls the light bar.
 - **Smart Home Touch Control Panel YC-SM08P LED Bridge** (`custom_components/sm08p_led`), the Home Assistant integration, installable with HACS, that talks to the app over your local network.
@@ -42,6 +42,8 @@ Specifications according to the manufacturer:
 **Before you buy, ask the seller for the version with controllable RGB light bars.** This project needs them, and some versions are sold without any LED.
 
 This project is not made or supported by the manufacturer.
+
+> *Android* is a trademark of Google LLC. *SM08P* and *YC-SM08P* are product names of Portworld (Sunworld) Technology Co., Ltd. This project is independent and is not affiliated with or endorsed by Google or Portworld. Use it at your own risk.
 
 ## 1. Install the app on the tablet
 
