@@ -5,6 +5,10 @@
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Andries%20Muylaert-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/AndriesMuylaert)
 
 > **This integration was made possible with the help of [Claude](https://claude.ai) from Anthropic.**
+
+> This project is not made or supported by the manufacturer.
+> *Android* is a trademark of Google LLC. *SM08P* and *YC-SM08P* are product names of Portworld (Sunworld) Technology Co., Ltd. This project is independent and is not affiliated with or endorsed by Google or Portworld. Use it at your own risk.
+
 ![Preview of the app: seven colour buttons and Off, wired to a house, next to a panel that says Home Assistant connected](docs/app.png)
 
 *Preview with example values. The app can look slightly different on your tablet.*
@@ -40,10 +44,6 @@ Specifications according to the manufacturer:
 | Wall mounting | 86-type, US-type and EU-type boxes |
 
 **Before you buy, ask the seller for the version with controllable RGB light bars.** This project needs them, and some versions are sold without any LED.
-
-This project is not made or supported by the manufacturer.
-
-> *Android* is a trademark of Google LLC. *SM08P* and *YC-SM08P* are product names of Portworld (Sunworld) Technology Co., Ltd. This project is independent and is not affiliated with or endorsed by Google or Portworld. Use it at your own risk.
 
 ## 1. Install the app on the tablet
 
