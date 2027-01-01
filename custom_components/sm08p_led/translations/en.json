@@ -17,6 +17,9 @@
           "host": "IP address",
           "port": "Port",
           "api_key": "Access key"
+        },
+        "data_description": {
+          "api_key": "Leave empty to keep the current access key."
         }
       },
       "reauth_confirm": {

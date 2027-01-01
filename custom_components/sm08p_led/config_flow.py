@@ -11,18 +11,35 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_API_KEY, CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .api import LedAuthError, LedClient, LedError, LedState
 from .const import DEFAULT_PORT, DOMAIN
+
+# The access key is a secret, so the forms hide it like a password.
+KEY_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST): cv.string,
         vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.port,
-        vol.Required(CONF_API_KEY): cv.string,
+        vol.Required(CONF_API_KEY): KEY_SELECTOR,
     }
 )
-KEY_SCHEMA = vol.Schema({vol.Required(CONF_API_KEY): cv.string})
+# When changing the connection, an empty key keeps the stored one, so the
+# stored key is never sent back to the browser.
+RECONFIGURE_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_HOST): cv.string,
+        vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.port,
+        vol.Optional(CONF_API_KEY): KEY_SELECTOR,
+    }
+)
+KEY_SCHEMA = vol.Schema({vol.Required(CONF_API_KEY): KEY_SELECTOR})
 
 
 class LedConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -74,7 +91,9 @@ class LedConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Change the IP address, port or key of a tablet."""
         entry = self._get_reconfigure_entry()
-        return await self._update_entry("reconfigure", SCHEMA, entry, user_input)
+        return await self._update_entry(
+            "reconfigure", RECONFIGURE_SCHEMA, entry, user_input
+        )
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
@@ -98,6 +117,8 @@ class LedConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
+            if not user_input.get(CONF_API_KEY, "").strip():
+                user_input.pop(CONF_API_KEY, None)
             data = {**entry.data, **user_input}
             if state := await self._check(data, errors):
                 await self.async_set_unique_id(state.device_id)
@@ -108,7 +129,12 @@ class LedConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id=step_id,
             data_schema=self.add_suggested_values_to_schema(
-                schema, user_input or entry.data
+                schema,
+                {
+                    key: value
+                    for key, value in (user_input or entry.data).items()
+                    if key != CONF_API_KEY
+                },
             ),
             errors=errors,
         )

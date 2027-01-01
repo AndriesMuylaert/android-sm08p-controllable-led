@@ -7,6 +7,7 @@ from conftest import Tablet, free_port
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.selector import TextSelector, TextSelectorType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -141,6 +142,48 @@ async def test_reconfigure_and_reauth(hass: HomeAssistant, tablet: Tablet) -> No
     await hass.async_block_till_done()
     assert result["reason"] == "reauth_successful"
     assert entry.state is ConfigEntryState.LOADED
+
+
+def key_field(result):
+    """Return the access key field of a form and its suggested value."""
+    for field, selector in result["data_schema"].schema.items():
+        if field == "api_key":
+            return selector, (field.description or {}).get("suggested_value")
+    raise AssertionError("the form has no access key field")
+
+
+async def test_access_key_is_hidden(hass: HomeAssistant, tablet: Tablet) -> None:
+    """Every form hides the key, and the stored key never goes back to the form."""
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    selector, _ = key_field(result)
+    assert isinstance(selector, TextSelector)
+    assert selector.config["type"] == TextSelectorType.PASSWORD
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="dev-1",
+        data={"host": "127.0.0.1", "port": tablet.port, "api_key": KEY},
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await entry.start_reconfigure_flow(hass)
+    selector, suggested = key_field(result)
+    assert selector.config["type"] == TextSelectorType.PASSWORD
+    assert suggested is None
+    # An empty key keeps the stored one.
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"host": "127.0.0.1", "port": tablet.port, "api_key": ""}
+    )
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data["api_key"] == KEY
+
+    result = await entry.start_reauth_flow(hass)
+    selector, suggested = key_field(result)
+    assert selector.config["type"] == TextSelectorType.PASSWORD
+    assert suggested is None
 
 
 async def test_tablet_offline(hass: HomeAssistant, tablet: Tablet) -> None:
